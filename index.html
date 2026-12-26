@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IsMyConfigPossible?</title>
+<meta name="claude:search" content="Configurateur de PC gamer en quatre langues. On indique son budget, ses jeux et les FPS voulus, et la page dit si c'est possible, avec des composants, des prix modifiables et des FPS estimés.">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050505;--card:#0d0d0d;--ink:#f5f5f5;--mute:#a3a3a3;--line:#262626;--acc:#ffffff;--ok:#5fd39a;--ko:#ff767b;--warn:#f0c266;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 130px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 50% 0/130px 100%,var(--bg)}
+main{max-width:860px;margin:auto;padding:24px 16px 96px}
+h2{font-size:1.2rem;line-height:1.2;margin:0 0 12px;text-transform:uppercase;letter-spacing:.12em;text-align:center}
+section{border:1px solid var(--line);border-radius:14px;padding:20px 16px;margin-top:16px;background:linear-gradient(160deg,#141414,#070707)}
+p{margin:4px 0}.m{color:var(--mute);font-size:.9rem}a{color:var(--acc)}[hidden]{display:none!important}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;max-width:100%}
+button{font:600 15px Jost,system-ui,sans-serif;border:0;border-radius:6px;padding:10px 14px;background:var(--acc);color:var(--bg);cursor:pointer}button:disabled{opacity:.5}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.14em;font-size:.8rem}nav b{font-size:1.05rem}nav a{color:var(--mute);text-decoration:none;margin-right:12px}nav a:hover{color:var(--ink)}
+.hero{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;margin:28px 0 8px;text-align:center}
+.arch{position:relative;width:250px;height:330px;border-radius:125px;border:3px solid #fff;box-shadow:0 0 18px #fff6,inset 0 0 18px #fff3;background:radial-gradient(circle at 50% 35%,#5c5c5c,#080808 72%);display:grid;place-items:center}
+.arch img{display:block;height:220px;width:auto;margin-bottom:48px;filter:drop-shadow(0 8px 14px #000a)}
+h1{position:absolute;left:0;right:0;bottom:34px;margin:0;font-size:2.2rem;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;background:linear-gradient(180deg,#fff 30%,#8f8f8f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fact{text-transform:uppercase;letter-spacing:.12em;font-size:.8rem;color:var(--mute);margin:18px 0}.fact strong{display:block;color:var(--ink);font-size:1.15rem}
+.row{display:flex;flex-wrap:wrap;gap:16px}label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;flex:1 1 170px;min-width:0}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)}th{font-size:.85rem;color:var(--mute)}
+td:last-child,th:last-child{text-align:right}
+#games input{width:18px;height:18px;margin-right:8px;vertical-align:middle;accent-color:var(--acc)}
+tr.off td:not(:first-child){opacity:.5}
+.g{color:var(--ok);font-weight:600}.b{color:var(--ko);font-weight:600}.alt{display:block;color:var(--mute);font-weight:400;font-size:.85rem}
+#pills{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:16px}
+.pill{width:108px;padding:10px 8px 14px;border-radius:54px;border:1px solid var(--line);background:linear-gradient(180deg,#1a1a1a,#080808);text-align:center;font-size:.75rem;line-height:1.3}
+.pill b{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 8px;border-radius:50%;border:3px solid var(--ok);font-size:1.35rem}.pill.no b{border-color:var(--ko)}
+td small a{display:inline-block;padding:6px 0;margin-right:12px}
+.pr{width:84px;text-align:right}.edited{border-color:var(--warn)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.acts button{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#export{width:100%;font-size:.85rem}
+#v{border-width:2px}#v.ok{border-color:var(--ok)}#v.ko{border-color:var(--ko)}#v.ok h2{color:var(--ok)}#v.ko h2{color:var(--ko)}
+#ab,#chat{position:fixed;right:16px;z-index:5}#ab{bottom:16px}
+#chat{bottom:72px;width:min(360px,calc(100vw - 32px));height:min(460px,calc(100vh - 100px));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px #0008}
+#log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+#log div{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 10px;border-radius:8px;background:var(--bg);align-self:flex-start;max-width:90%}#log div.u{align-self:flex-end;border:1px solid var(--acc)}
+#chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 8px}#chips button{font-size:.8rem;padding:6px 10px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+#af{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}#q{flex:1;min-width:0;resize:none}
+section{border-color:#3a3a3a;box-shadow:0 0 14px #ffffff14}a{text-underline-offset:3px}
+@media (max-width:640px){.hero{grid-template-columns:1fr 1fr}.arch{grid-column:1/-1;grid-row:1;justify-self:center}h1{font-size:2rem}
+#build th{display:block;border:0;padding-bottom:0;text-align:left}#build tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--line)}#build th{grid-column:1/-1}#build td{border:0}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<nav><b data-k="brand"></b><span><a href="#reglages" data-k="navB"></a><a href="#jeux" data-k="navG"></a><a href="#build" data-k="navC"></a></span><select id="lang" aria-label="Langue / Language"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="pt">Português</option><option value="nl">Nederlands</option></select></nav>
+<header class="hero">
+<div><p class="fact"><span data-k="yb"></span><strong id="hb">–</strong></p><p class="fact"><span data-k="yg"></span><strong id="hj">–</strong></p></div>
+<div class="arch"><img src="pc.webp" alt="PC gamer noir à bandes lumineuses"><h1 data-k="brand"></h1></div>
+<div><p class="fact"><span data-k="yv"></span><strong id="hv">–</strong></p><p class="fact"><span data-k="yp"></span><strong id="hp">–</strong></p></div>
+</header>
+<p class="m" style="text-align:center" data-k="intro"></p>
+
+<section id="reglages"><div class="row">
+<label class="f"><span data-k="budget"></span><input id="budget" type="number" min="0" step="50" value="1200" inputmode="numeric"></label>
+<label class="f"><span data-k="res"></span><select id="res"><option value="1">1080p (Full HD)</option><option value="0.68">1440p (QHD)</option><option value="0.38">4K</option></select></label>
+<label class="f"><span data-k="qual"></span><select id="qual"><option value="1.8" data-k="q0"></option><option value="1.5" data-k="q1"></option><option value="1.2" data-k="q2"></option><option value="1" data-k="q3" selected></option><option value="0.8">Ultra</option></select></label>
+<label class="f"><span data-k="country"></span><select id="region"><option value="fr">FR</option><option value="be">BE</option><option value="ch">CH</option><option value="lu">LU</option><option value="ca">CA</option><option value="de">DE</option><option value="at">AT</option><option value="es">ES</option><option value="it">IT</option><option value="pt">PT</option><option value="nl">NL</option><option value="ie">IE</option><option value="gb">GB</option><option value="us">US</option><option value="pl">PL</option><option value="se">SE</option><option value="ma">MA</option></select></label>
+<label class="f"><span data-k="ssd"></span><select id="ssd"><option value="0">500 Go / GB</option><option value="1" selected>1 To / TB</option><option value="2">2 To / TB</option></select></label>
+<input type="hidden" id="box" value="0">
+</div><p class="m" data-k="eur"></p></section>
+
+<section id="jeux">
+<h2 data-k="games"></h2>
+<div class="tw"><table><thead><tr><th data-k="game"></th><th data-k="want"></th><th data-k="est"></th></tr></thead><tbody id="games"></tbody></table></div>
+<p class="m" data-k="gta"></p>
+</section>
+
+<section id="v" aria-live="polite"></section>
+<div id="pills"></div>
+<section id="build"></section>
+
+<section class="m"><p data-k="n1"></p><p data-k="n2"></p><p data-k="n3"></p><p data-k="n4"></p></section>
+</main>
+<button id="ab" type="button" hidden aria-expanded="false" aria-controls="chat"></button>
+<div id="chat" role="dialog" aria-label="Assistant PC" hidden>
+<div id="log" aria-live="polite"><div data-k="hello"></div></div>
+<div id="chips"></div>
+<form id="af"><textarea id="q" rows="1"></textarea><button id="send"></button></form>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+const lang=()=>$('lang').value||'fr',t=(fr,en,es,de)=>X[lang()]?X[lang()][fr]??en:({fr,en,es,de})[lang()];
+// taux BCE du 11/12/2026 (MAD : cours de décembre 2026)
+const RATE={EUR:1,CHF:.9297,CAD:1.5524,GBP:.83505,USD:1.082,PLN:4.4675,SEK:11.2785,MAD:11};
+const CUR={ch:'CHF',ca:'CAD',gb:'GBP',us:'USD',pl:'PLN',se:'SEK',ma:'MAD'};
+const cur=()=>CUR[$('region').value]||'EUR',rate=()=>RATE[cur()];
+const nf=()=>new Intl.NumberFormat(t('fr-FR','en-GB','es-ES','de-DE'),{style:'currency',currency:cur(),maximumFractionDigits:0});
+const eur=n=>nf().format(Math.round(n*rate()));
+const sym=()=>nf().formatToParts(0).find(p=>p.type=='currency').value;
+const X={"it": {"fr-FR": "it-IT", "français": "italiano", "Mon PC": "Il mio PC", "Budget": "Budget", "Jeux": "Giochi", "Config": "Configurazione", "Ton budget": "Il tuo budget", "Jeux choisis": "Giochi scelti", "Verdict": "Verdetto", "Prix de la config": "Prezzo del PC", "Est-il possible ? Donne ton budget, coche tes jeux, choisis les FPS.": "È possibile? Inserisci il budget, spunta i giochi e scegli gli FPS.", "Résolution": "Risoluzione", "Graphismes": "Grafica", "Ton pays": "Il tuo paese", "Stockage (SSD)": "Archiviazione (SSD)", "Compétitif (tout au minimum)": "Competitivo (tutto al minimo)", "Bas": "Bassa", "Moyens": "Media", "Élevés": "Alta", "Tes jeux": "I tuoi giochi", "Jeu": "Gioco", "FPS voulus": "FPS desiderati", "FPS estimés": "FPS stimati", "GTA VI n’est pas dans la liste : il n’est pas encore sorti sur PC.": "GTA VI non è in elenco: non è ancora uscito su PC.", "Prix repères mis à jour le 26 décembre 2026, en neuf, en France. Ils varient d’une boutique à l’autre (Amazon, Cdiscount, Fnac…) et selon les stocks. La RAM et le SSD ont fortement augmenté : vérifie-les en priorité. Tu peux modifier chaque prix dans la configuration.": "Prezzi indicativi aggiornati al 26 dicembre 2026, componenti nuovi, Francia. Variano tra negozi (Amazon, Cdiscount, Fnac…) e con le scorte. RAM e SSD sono aumentati molto: controllali per primi. Puoi modificare ogni prezzo.", "Le total ne comprend pas l’écran, le clavier, la souris, Windows ni le montage. Avant d’acheter, vérifie la longueur de la carte graphique, la hauteur du ventirad, le format et la connectique de la carte mère.": "Esclusi monitor, tastiera, mouse, Windows e montaggio. Prima di comprare controlla lunghezza della scheda video, altezza del dissipatore, formato e porte della scheda madre.", "Les FPS et les « 1 % bas » sont des estimations approximatives, sans DLSS, FSR ni génération d’images. Ils changent selon les mises à jour et les scènes.": "FPS e «1% low» sono stime approssimative, senza DLSS, FSR o generazione di fotogrammi. Variano con aggiornamenti e scene.", "Salut ! Je suis l’assistant du site. Une question sur ton PC, un composant ou les FPS ?": "Ciao! Sono l’assistente del sito. Domande sul PC, un componente o gli FPS?", "Prix français convertis dans ta monnaie (taux de décembre 2026) : les prix de ton pays peuvent être différents.": "Prezzi francesi convertiti nella tua valuta (cambio di dicembre 2026): nel tuo paese possono essere diversi.", "Minecraft (sans shaders)": "Minecraft (senza shader)", "Fortnite Créatif": "Fortnite Creativa", "Carte graphique": "Scheda video", "Processeur": "Processore", "Carte mère": "Scheda madre", "Mémoire RAM": "Memoria RAM", "Stockage": "Archiviazione", "Ventirad": "Dissipatore", "Alimentation": "Alimentatore", "Boîtier": "Case", "Comparer": "Confronta", "Ta question…": "La tua domanda…", "Envoyer": "Invia", "Besoin d’aide ?": "Serve aiuto?", "Fermer": "Chiudi", "Coche au moins un jeu": "Spunta almeno un gioco", "Oui, c’est possible": "Sì, è possibile", "Minimum nécessaire pour tes FPS": "Minimo necessario per i tuoi FPS", "Voici le PC le plus performant pour ton budget.": "Ecco il PC più potente per il tuo budget.", "Non, ce n’est pas possible avec": "No, non è possibile con", "Pour tes jeux à ces FPS, il faut au moins": "Per questi FPS servono almeno", "Il te manque": "Ti mancano", "Aucun PC du catalogue, même le plus puissant, n’atteint ces FPS. Baisse les FPS, la résolution ou les graphismes.": "Nessun PC del catalogo raggiunge questi FPS. Abbassa FPS, risoluzione o grafica.", "Un PC gamer neuf complet coûte au moins": "Un PC da gaming nuovo costa almeno", "En dessous, regarde l’occasion ou le reconditionné, avec garantie.": "Sotto questa cifra, guarda usato o ricondizionato, con garanzia.", "Voici ce que ton budget permet. Les FPS en rouge sont sous ton objectif.": "Ecco cosa permette il tuo budget. In rosso gli FPS sotto l’obiettivo.", "limité par le jeu à": "limitato dal gioco a", "Possible": "Possibile", "Impossible": "Impossibile", "Budget trop bas": "Budget troppo basso", "avec": "con", "Le PC qu’il te faudrait": "Il PC che ti servirebbe", "Ta configuration": "La tua configurazione", "Total": "Totale", "Tu as trouvé un autre prix ? Modifie-le : le verdict se recalcule.": "Hai trovato un altro prezzo? Modificalo: il verdetto si aggiorna.", "Réinitialiser les prix": "Ripristina i prezzi", "Je réfléchis…": "Sto pensando…", "Trop de demandes. Réessaie plus tard.": "Troppe richieste. Riprova più tardi.", "L’assistant n’a pas été autorisé.": "L’assistente non è stato autorizzato.", "Je n’ai pas pu répondre. Réessaie.": "Non ho potuto rispondere. Riprova."}, "pt": {"fr-FR": "pt-PT", "français": "portoghese", "Mon PC": "O meu PC", "Budget": "Orçamento", "Jeux": "Jogos", "Config": "Configuração", "Ton budget": "O teu orçamento", "Jeux choisis": "Jogos escolhidos", "Verdict": "Veredicto", "Prix de la config": "Preço do PC", "Est-il possible ? Donne ton budget, coche tes jeux, choisis les FPS.": "É possível? Indica o orçamento, marca os jogos e escolhe os FPS.", "Résolution": "Resolução", "Graphismes": "Gráficos", "Ton pays": "O teu país", "Stockage (SSD)": "Armazenamento (SSD)", "Compétitif (tout au minimum)": "Competitivo (tudo no mínimo)", "Bas": "Baixos", "Moyens": "Médios", "Élevés": "Altos", "Tes jeux": "Os teus jogos", "Jeu": "Jogo", "FPS voulus": "FPS desejados", "FPS estimés": "FPS estimados", "GTA VI n’est pas dans la liste : il n’est pas encore sorti sur PC.": "O GTA VI não está na lista: ainda não saiu para PC.", "Prix repères mis à jour le 26 décembre 2026, en neuf, en France. Ils varient d’une boutique à l’autre (Amazon, Cdiscount, Fnac…) et selon les stocks. La RAM et le SSD ont fortement augmenté : vérifie-les en priorité. Tu peux modifier chaque prix dans la configuration.": "Preços de referência de 26 de dezembro de 2026, peças novas, França. Variam entre lojas (Amazon, Cdiscount, Fnac…) e com o stock. A RAM e os SSD subiram muito: verifica-os primeiro. Podes alterar cada preço.", "Le total ne comprend pas l’écran, le clavier, la souris, Windows ni le montage. Avant d’acheter, vérifie la longueur de la carte graphique, la hauteur du ventirad, le format et la connectique de la carte mère.": "Não inclui ecrã, teclado, rato, Windows nem montagem. Antes de comprar, verifica o comprimento da placa gráfica, a altura do cooler e o formato e portas da motherboard.", "Les FPS et les « 1 % bas » sont des estimations approximatives, sans DLSS, FSR ni génération d’images. Ils changent selon les mises à jour et les scènes.": "Os FPS e «1% low» são estimativas aproximadas, sem DLSS, FSR ou geração de fotogramas. Variam com atualizações e cenas.", "Salut ! Je suis l’assistant du site. Une question sur ton PC, un composant ou les FPS ?": "Olá! Sou o assistente do site. Dúvidas sobre o PC, um componente ou os FPS?", "Prix français convertis dans ta monnaie (taux de décembre 2026) : les prix de ton pays peuvent être différents.": "Preços franceses convertidos para a tua moeda (câmbio de dezembro de 2026): no teu país podem ser diferentes.", "Minecraft (sans shaders)": "Minecraft (sem shaders)", "Fortnite Créatif": "Fortnite Criativo", "Carte graphique": "Placa gráfica", "Processeur": "Processador", "Carte mère": "Motherboard", "Mémoire RAM": "Memória RAM", "Stockage": "Armazenamento", "Ventirad": "Cooler", "Alimentation": "Fonte de alimentação", "Boîtier": "Caixa", "Comparer": "Comparar", "Ta question…": "A tua pergunta…", "Envoyer": "Enviar", "Besoin d’aide ?": "Precisas de ajuda?", "Fermer": "Fechar", "Coche au moins un jeu": "Marca pelo menos um jogo", "Oui, c’est possible": "Sim, é possível", "Minimum nécessaire pour tes FPS": "Mínimo necessário para os teus FPS", "Voici le PC le plus performant pour ton budget.": "Este é o PC mais potente para o teu orçamento.", "Non, ce n’est pas possible avec": "Não, não é possível com", "Pour tes jeux à ces FPS, il faut au moins": "Para estes FPS são precisos pelo menos", "Il te manque": "Faltam-te", "Aucun PC du catalogue, même le plus puissant, n’atteint ces FPS. Baisse les FPS, la résolution ou les graphismes.": "Nenhum PC do catálogo atinge estes FPS. Reduz os FPS, a resolução ou os gráficos.", "Un PC gamer neuf complet coûte au moins": "Um PC gaming novo custa pelo menos", "En dessous, regarde l’occasion ou le reconditionné, avec garantie.": "Abaixo disso, vê usados ou recondicionados, com garantia.", "Voici ce que ton budget permet. Les FPS en rouge sont sous ton objectif.": "Isto é o que o teu orçamento permite. A vermelho, abaixo do objetivo.", "limité par le jeu à": "limitado pelo jogo a", "Possible": "Possível", "Impossible": "Impossível", "Budget trop bas": "Orçamento baixo", "avec": "com", "Le PC qu’il te faudrait": "O PC de que precisarias", "Ta configuration": "A tua configuração", "Total": "Total", "Tu as trouvé un autre prix ? Modifie-le : le verdict se recalcule.": "Encontraste outro preço? Altera-o e o veredicto é recalculado.", "Réinitialiser les prix": "Repor preços", "Je réfléchis…": "A pensar…", "Trop de demandes. Réessaie plus tard.": "Demasiados pedidos. Tenta mais tarde.", "L’assistant n’a pas été autorisé.": "O assistente não foi autorizado.", "Je n’ai pas pu répondre. Réessaie.": "Não consegui responder. Tenta outra vez."}, "nl": {"fr-FR": "nl-NL", "français": "olandese", "Mon PC": "Mijn pc", "Budget": "Budget", "Jeux": "Games", "Config": "Configuratie", "Ton budget": "Jouw budget", "Jeux choisis": "Gekozen games", "Verdict": "Uitslag", "Prix de la config": "Prijs van de pc", "Est-il possible ? Donne ton budget, coche tes jeux, choisis les FPS.": "Is het mogelijk? Vul je budget in, vink games aan en kies de FPS.", "Résolution": "Resolutie", "Graphismes": "Graphics", "Ton pays": "Jouw land", "Stockage (SSD)": "Opslag (SSD)", "Compétitif (tout au minimum)": "Competitief (alles minimaal)", "Bas": "Laag", "Moyens": "Gemiddeld", "Élevés": "Hoog", "Tes jeux": "Jouw games", "Jeu": "Game", "FPS voulus": "Gewenste FPS", "FPS estimés": "Geschatte FPS", "GTA VI n’est pas dans la liste : il n’est pas encore sorti sur PC.": "GTA VI staat er niet bij: nog niet uit op pc.", "Prix repères mis à jour le 26 décembre 2026, en neuf, en France. Ils varient d’une boutique à l’autre (Amazon, Cdiscount, Fnac…) et selon les stocks. La RAM et le SSD ont fortement augmenté : vérifie-les en priorité. Tu peux modifier chaque prix dans la configuration.": "Richtprijzen van 26 december 2026, nieuw, Frankrijk. Ze verschillen per winkel (Amazon, Cdiscount, Fnac…) en voorraad. RAM en SSD’s zijn flink duurder: controleer die eerst. Je kunt elke prijs aanpassen.", "Le total ne comprend pas l’écran, le clavier, la souris, Windows ni le montage. Avant d’acheter, vérifie la longueur de la carte graphique, la hauteur du ventirad, le format et la connectique de la carte mère.": "Zonder monitor, toetsenbord, muis, Windows en montage. Controleer vóór aankoop de lengte van de videokaart, de hoogte van de koeler en het formaat en de poorten van het moederbord.", "Les FPS et les « 1 % bas » sont des estimations approximatives, sans DLSS, FSR ni génération d’images. Ils changent selon les mises à jour et les scènes.": "FPS en “1% lows” zijn ruwe schattingen, zonder DLSS, FSR of frame generation. Ze verschillen per update en scène.", "Salut ! Je suis l’assistant du site. Une question sur ton PC, un composant ou les FPS ?": "Hoi! Ik ben de assistent van de site. Vragen over je pc, een onderdeel of de FPS?", "Prix français convertis dans ta monnaie (taux de décembre 2026) : les prix de ton pays peuvent être différents.": "Franse prijzen omgerekend naar jouw valuta (koers december 2026): in jouw land kunnen ze afwijken.", "Minecraft (sans shaders)": "Minecraft (zonder shaders)", "Fortnite Créatif": "Fortnite Creatief", "Carte graphique": "Videokaart", "Processeur": "Processor", "Carte mère": "Moederbord", "Mémoire RAM": "Werkgeheugen", "Stockage": "Opslag", "Ventirad": "CPU-koeler", "Alimentation": "Voeding", "Boîtier": "Behuizing", "Comparer": "Vergelijken", "Ta question…": "Je vraag…", "Envoyer": "Verstuur", "Besoin d’aide ?": "Hulp nodig?", "Fermer": "Sluiten", "Coche au moins un jeu": "Vink minstens één game aan", "Oui, c’est possible": "Ja, dat kan", "Minimum nécessaire pour tes FPS": "Minimaal nodig voor jouw FPS", "Voici le PC le plus performant pour ton budget.": "Dit is de snelste pc voor jouw budget.", "Non, ce n’est pas possible avec": "Nee, dat lukt niet met", "Pour tes jeux à ces FPS, il faut au moins": "Voor deze FPS heb je minstens nodig", "Il te manque": "Je komt tekort", "Aucun PC du catalogue, même le plus puissant, n’atteint ces FPS. Baisse les FPS, la résolution ou les graphismes.": "Geen pc in de catalogus haalt deze FPS. Verlaag FPS, resolutie of graphics.", "Un PC gamer neuf complet coûte au moins": "Een nieuwe game-pc kost minstens", "En dessous, regarde l’occasion ou le reconditionné, avec garantie.": "Kijk anders naar tweedehands of refurbished, met garantie.", "Voici ce que ton budget permet. Les FPS en rouge sont sous ton objectif.": "Dit kan met je budget. Rode FPS liggen onder je doel.", "limité par le jeu à": "door de game begrensd op", "Possible": "Mogelijk", "Impossible": "Onmogelijk", "Budget trop bas": "Budget te laag", "avec": "met", "Le PC qu’il te faudrait": "De pc die je nodig hebt", "Ta configuration": "Jouw configuratie", "Total": "Totaal", "Tu as trouvé un autre prix ? Modifie-le : le verdict se recalcule.": "Andere prijs gevonden? Pas hem aan, de uitslag wordt herberekend.", "Réinitialiser les prix": "Prijzen herstellen", "Je réfléchis…": "Even denken…", "Trop de demandes. Réessaie plus tard.": "Te veel verzoeken. Probeer later.", "L’assistant n’a pas été autorisé.": "De assistent is niet toegestaan.", "Je n’ai pas pu répondre. Réessaie.": "Ik kon niet antwoorden. Probeer opnieuw."}};
+const S={
+brand:['Mon PC','My PC','Mi PC','Mein PC'],navB:['Budget','Budget','Presupuesto','Budget'],navG:['Jeux','Games','Juegos','Spiele'],navC:['Config','Build','Equipo','Setup'],
+yb:['Ton budget','Your budget','Tu presupuesto','Dein Budget'],yg:['Jeux choisis','Games picked','Juegos elegidos','Gewählte Spiele'],yv:['Verdict','Verdict','Veredicto','Ergebnis'],yp:['Prix de la config','Build price','Precio del equipo','Preis des PCs'],
+intro:['Est-il possible ? Donne ton budget, coche tes jeux, choisis les FPS.','Is it possible? Enter your budget, tick your games, pick the FPS.','¿Es posible? Indica tu presupuesto, marca tus juegos y elige los FPS.','Ist das möglich? Gib dein Budget ein, wähle Spiele und FPS.'],
+budget:['Budget','Budget','Presupuesto','Budget'],res:['Résolution','Resolution','Resolución','Auflösung'],qual:['Graphismes','Graphics','Gráficos','Grafik'],country:['Ton pays','Your country','Tu país','Dein Land'],ssd:['Stockage (SSD)','Storage (SSD)','Almacenamiento (SSD)','Speicher (SSD)'],case:['Boîtier','Case','Caja','Gehäuse'],
+q0:['Compétitif (tout au minimum)','Competitive (all minimum)','Competitivo (todo al mínimo)','Kompetitiv (alles minimal)'],q1:['Bas','Low','Bajos','Niedrig'],q2:['Moyens','Medium','Medios','Mittel'],q3:['Élevés','High','Altos','Hoch'],
+eur:['Prix français convertis dans ta monnaie (taux de décembre 2026) : les prix de ton pays peuvent être différents.','French prices converted into your currency (December 2026 rates): prices in your country may differ.','Precios franceses convertidos a tu moneda (cambio de diciembre de 2026): en tu país pueden variar.','Französische Preise in deine Währung umgerechnet (Kurs Dezember 2026): bei dir können sie abweichen.'],
+games:['Tes jeux','Your games','Tus juegos','Deine Spiele'],game:['Jeu','Game','Juego','Spiel'],want:['FPS voulus','Target FPS','FPS deseados','Ziel-FPS'],est:['FPS estimés','Estimated FPS','FPS estimados','Geschätzte FPS'],
+gta:['GTA VI n’est pas dans la liste : il n’est pas encore sorti sur PC.','GTA VI is not listed: it is not out on PC yet.','GTA VI no está en la lista: aún no ha salido en PC.','GTA VI fehlt: Es ist noch nicht für PC erschienen.'],
+n1:['Prix repères mis à jour le 26 décembre 2026, en neuf, en France. Ils varient d’une boutique à l’autre (Amazon, Cdiscount, Fnac…) et selon les stocks. La RAM et le SSD ont fortement augmenté : vérifie-les en priorité. Tu peux modifier chaque prix dans la configuration.','Guide prices updated 26 December 2026, new parts, France. They vary between shops (Amazon, Cdiscount, Fnac…) and with stock. RAM and SSD prices have risen sharply: check those first. You can edit each price in the build.','Precios orientativos actualizados el 26 de diciembre de 2026, piezas nuevas, Francia. Varían según tienda (Amazon, Cdiscount, Fnac…) y stock. La RAM y los SSD han subido mucho: compruébalos primero. Puedes modificar cada precio.','Richtpreise, Stand 26. Dezember 2026, Neuware, Frankreich. Sie schwanken je nach Shop (Amazon, Cdiscount, Fnac…) und Lager. RAM und SSDs sind deutlich teurer geworden: zuerst prüfen. Jeder Preis ist änderbar.'],
+n2:['Le total ne comprend pas l’écran, le clavier, la souris, Windows ni le montage. Avant d’acheter, vérifie la longueur de la carte graphique, la hauteur du ventirad, le format et la connectique de la carte mère.','Monitor, keyboard, mouse, Windows and assembly are not included. Before buying, check graphics card length, cooler height, and motherboard size and ports.','No incluye monitor, teclado, ratón, Windows ni montaje. Antes de comprar, comprueba el largo de la gráfica, la altura del disipador y el formato y puertos de la placa.','Ohne Monitor, Tastatur, Maus, Windows und Zusammenbau. Vor dem Kauf Grafikkartenlänge, Kühlerhöhe, Mainboard-Format und Anschlüsse prüfen.'],
+n3:['Les FPS et les « 1 % bas » sont des estimations approximatives, sans DLSS, FSR ni génération d’images. Ils changent selon les mises à jour et les scènes.','FPS and “1% lows” are rough estimates, without DLSS, FSR or frame generation. They vary with updates and scenes.','Los FPS y los «1 % low» son estimaciones, sin DLSS, FSR ni generación de fotogramas. Varían según actualizaciones y escenas.','FPS und „1 % Lows“ sind grobe Schätzungen ohne DLSS, FSR oder Frame Generation. Sie schwanken je nach Update und Szene.'],
+n4:['Les prix et les FPS affichés sont des estimations. Photo du PC : trouvée sur Pinterest, auteur non identifié.','Prices and FPS shown are estimates. PC photo: found on Pinterest, author not identified.','Los precios y FPS son estimaciones. Foto del PC: encontrada en Pinterest, autor no identificado.','Preise und FPS sind Schätzungen. PC-Foto: auf Pinterest gefunden, Urheber unbekannt.'],
+hello:['Salut ! Je suis l’assistant du site. Une question sur ton PC, un composant ou les FPS ?','Hi! I am the site’s assistant. Any question about your PC, a part or FPS?','¡Hola! Soy el asistente del sitio. ¿Dudas sobre tu PC, un componente o los FPS?','Hallo! Ich bin der Assistent der Seite. Fragen zu PC, Bauteilen oder FPS?']};
+
+X.it[S.n4[0]]='Prezzi e FPS sono stime. Foto del PC: trovata su Pinterest, autore non identificato.';
+X.pt[S.n4[0]]='Os preços e FPS são estimativas. Foto do PC: encontrada no Pinterest, autor não identificado.';
+X.nl[S.n4[0]]='Prijzen en FPS zijn schattingen. Foto van de pc: gevonden op Pinterest, maker onbekend.';
+
+// [nom, fps GPU (RTX 5060, 1080p élevé), fps CPU (Ryzen 5 5600), limite du jeu, VRAM utile en Go, gourmand en RAM]
+const G=[['Fortnite',140,190,0,6],['Valorant',550,380,0,3],['Counter-Strike 2',320,260,0,4],['League of Legends',450,290,0,3],['Rocket League',380,340,250,3],['Minecraft',450,310,0,4],['Roblox',320,250,240,3],['GTA V',165,165,0,4],['EA Sports FC',260,260,0,4],['Overwatch 2',250,280,0,6],['Rainbow Six Siege',270,290,0,6],['Apex Legends',190,230,300,6],['Call of Duty Warzone',110,140,0,8,1],['Marvel Rivals',90,150,0,8],['Battlefield 6',95,125,0,8,1],['Elden Ring',78,110,60,6],['Cyberpunk 2077',78,115,0,8],['Hogwarts Legacy',73,105,0,8,1],['Monster Hunter Wilds',55,85,0,9,1],['Fortnite Créatif',175,230,0,6]];
+// [nom, puissance, prix, VRAM, watts]
+const GPU=[['RTX 3050 6 Go',42,278,6,70],['Intel Arc B580 12 Go',90,450,12,190],['RTX 5060 8 Go',100,552,8,145],['RX 9060 XT 8 Go',110,549,8,160],['RTX 5060 Ti 8 Go',120,565,8,180],['RX 9060 XT 16 Go',124,789,16,160],['RTX 5060 Ti 16 Go',122,850,16,180],['RX 9070 GRE 12 Go',140,720,12,220],['RTX 5070 12 Go',150,938,12,250],['RX 9070 16 Go',168,942,16,220],['RX 9070 XT 16 Go',188,1063,16,305],['RTX 5070 Ti 16 Go',198,1460,16,300],['RTX 5080 16 Go',228,1950,16,360]];
+// [nom, facteur jeux, prix, plateforme, carte mère, prix carte mère, watts]
+const CPU=[['Ryzen 5 5600',1,118,'AM4','MSI B550M PRO-VDH WIFI',100,75],['Ryzen 7 5700X',1.06,149,'AM4','MSI B550M PRO-VDH WIFI',100,75],['Ryzen 5 7500F',1.25,122,'AM5','Gigabyte B650M Gaming X AX',130,88],['Ryzen 5 9600X',1.35,149,'AM5','Gigabyte B650M Gaming X AX',130,88],['Ryzen 7 7800X3D',1.6,299,'AM5','Gigabyte B650M Gaming X AX',140,110],['Ryzen 7 9800X3D',1.75,385,'AM5','MSI MAG B850 Tomahawk WiFi',180,150]];
+const RAM={AM4:[['Corsair Vengeance LPX 16 Go (2x8) DDR4 3200',140],['Corsair Vengeance LPX 32 Go (2x16) DDR4 3200',270]],AM5:[['Corsair Vengeance 16 Go (2x8) DDR5 6000',320],['Corsair Vengeance 32 Go (2x16) DDR5 6000',540]]};
+const SSD=[['Crucial P310 500 Go NVMe',100],['Kingston NV3 1 To NVMe',150],['Kingston NV3 2 To NVMe',300]];
+const BOX=[['MSI MAG Forge 100A',60],['Corsair 4000D Airflow',100],['DeepCool CH370',65]];
+const PSU=[[550,'MSI MAG A550BN 550 W',60],[650,'MSI MAG A650BN 650 W',75],[750,'Corsair RM750e 750 W',105],[850,'Corsair RM850e 850 W',130],[1000,'Corsair RM1000x 1000 W',200]];
+let over={};
+try{over=JSON.parse(localStorage.getItem('prix')||'{}')||{}}catch{}
+const save=()=>{try{localStorage.setItem('prix',JSON.stringify(over))}catch{}};
+const price=p=>over[p[1]]??p[2];
+const gname=i=>i==19?t('Fortnite Créatif','Fortnite Creative','Fortnite Creativo','Fortnite Kreativ'):i==5?t('Minecraft (sans shaders)','Minecraft (no shaders)','Minecraft (sin shaders)','Minecraft (ohne Shader)'):G[i][0];
+const need32=sel=>sel.some(i=>G[i][5])&&(+$('qual').value<=.8||+$('res').value<.5);
+function builds(sel){const out=[],big=need32(sel)?1:0;
+ CPU.forEach(c=>GPU.forEach(g=>{
+  // le boîtier mATX ne reçoit pas une carte mère ATX
+  if($('box').value=='2'&&c[4].includes('Tomahawk'))return;
+  const watts=(g[4]+c[6]+80)*1.45,psu=PSU.find(p=>p[0]>=watts),ram=RAM[c[3]][big],ssd=SSD[$('ssd').value],box=BOX[$('box').value];
+  const parts=[['gpu',g[0],g[2]],['cpu',c[0],c[2]],['mb',c[4],c[5]],['ram',ram[0],ram[1]],['ssd',ssd[0],ssd[1]],['cool',c[6]<100?'Thermalright Assassin X 120':'Thermalright Phantom Spirit 120',c[6]<100?25:40],['psu',psu[1],psu[2]],['box',box[0],box[1]]];
+  out.push({c,g,parts,price:parts.reduce((s,p)=>s+Math.round(price(p)*rate()),0)/rate()});
+ }));return out}
+const vramNeed=i=>{const r=+$('res').value,q=+$('qual').value;return G[i][4]+(r<.5?3:r<.7?1:0)+(q<=.8?1:q>=1.5?-2:0)};
+function fps(i,b){const x=G[i],r=+$('res').value,q=+$('qual').value;
+ let gpu=x[1]*b.g[1]/100*r*q;
+ if(b.g[3]<vramNeed(i))gpu*=b.g[3]<vramNeed(i)-2?.6:.8;
+ const cpu=x[2]*b.c[1]*(q>=1.5?1.08:1);
+ return Math.floor(Math.min(Math.pow(gpu**-4+cpu**-4,-.25),x[3]||999))}
+const low=(i,b)=>Math.floor(fps(i,b)*(b.g[3]<vramNeed(i)?.55:b.c[1]>=1.6?.75:.68));
+const label=k=>({gpu:t('Carte graphique','Graphics card','Tarjeta gráfica','Grafikkarte'),cpu:t('Processeur','Processor','Procesador','Prozessor'),mb:t('Carte mère','Motherboard','Placa base','Mainboard'),ram:t('Mémoire RAM','RAM','Memoria RAM','Arbeitsspeicher'),ssd:t('Stockage','Storage','Almacenamiento','Speicher'),cool:t('Ventirad','CPU cooler','Disipador','CPU-Kühler'),psu:t('Alimentation','Power supply','Fuente','Netzteil'),box:t('Boîtier','Case','Caja','Gehäuse')})[k];
+const AMZ={fr:'amazon.fr',be:'amazon.com.be',ch:'amazon.de',lu:'amazon.de',ca:'amazon.ca',de:'amazon.de',at:'amazon.de',es:'amazon.es',it:'amazon.it',pt:'amazon.es',nl:'amazon.nl',ie:'amazon.ie',gb:'amazon.co.uk',us:'amazon.com',pl:'amazon.pl',se:'amazon.se',ma:'amazon.fr'};
+const links=n=>{const r=$('region').value,g='https://www.google.com/search?hl='+lang()+'&gl='+(r=='gb'?'uk':r);
+ return `<a href="${g}&tbm=shop&q=${encodeURIComponent(n)}">${t('Comparer','Compare','Comparar','Vergleichen')}</a><a href="${g}&q=${encodeURIComponent('site:'+AMZ[r]+' '+n)}">Amazon (via Google)</a>`};
+function translate(){document.documentElement.lang=lang();const n={fr:0,en:1,es:2,de:3}[lang()];
+ document.querySelectorAll('[data-k]').forEach(e=>{const v=S[e.dataset.k];e.textContent=X[lang()]?X[lang()][v[0]]??v[1]:v[n]});
+ document.querySelector('[data-k=budget]').textContent+=' ('+sym()+')';
+ const dn=new Intl.DisplayNames([lang()],{type:'region'});[...$('region').options].forEach(o=>o.textContent=dn.of(o.value.toUpperCase())+' · '+(CUR[o.value]||'EUR'));
+ G.forEach((_,i)=>{$('n'+i).textContent=gname(i)});
+ $('q').placeholder=t('Ta question…','Your question…','Tu pregunta…','Deine Frage…');$('q').setAttribute('aria-label',$('q').placeholder);$('send').textContent=t('Envoyer','Send','Enviar','Senden');
+ $('ab').textContent=$('chat').hidden?t('Besoin d’aide ?','Need help?','¿Necesitas ayuda?','Hilfe?'):t('Fermer','Close','Cerrar','Schließen')}
+$('games').innerHTML=G.map((x,i)=>`<tr><td><label><input type="checkbox" id="c${i}" ${[0,1,16].includes(i)?'checked':''}><span id="n${i}">${x[0]}</span></label></td><td><select id="f${i}" aria-label="FPS ${x[0]}">${[30,60,100,144,165,240,360].map(n=>`<option ${n==(i==16?60:144)?'selected':''}>${n}</option>`).join('')}</select></td><td id="e${i}">–</td></tr>`).join('');
+// Fortnite Créatif s'affiche juste sous Fortnite
+$('c0').closest('tr').after($('c19').closest('tr'));
+let lastShow=null,shown=null;
+function update(){
+ translate();
+ const budget=((+$('budget').value||0)+.001)/rate(),sel=G.map((_,i)=>i).filter(i=>$('c'+i).checked),v=$('v'),out=$('build');
+ G.forEach((_,i)=>{$('c'+i).closest('tr').className=sel.includes(i)?'':'off';$('e'+i).textContent='–';$('e'+i).className=''});
+ $('hb').textContent=eur(budget);$('hj').textContent=sel.length;
+ if(!sel.length){lastShow=shown=null;v.className='';v.innerHTML=`<h2>${t('Coche au moins un jeu','Tick at least one game','Marca al menos un juego','Wähle mindestens ein Spiel')}</h2>`;out.hidden=true;$('pills').innerHTML='';$('hv').textContent=$('hp').textContent='–';return}
+ const all=builds(sel),want=i=>Math.min(+$('f'+i).value,G[i][3]||999);
+ const meets=b=>sel.every(i=>fps(i,b)>=want(i));
+ const score=b=>sel.reduce((s,i)=>s+Math.min(fps(i,b)/want(i),1),0)/sel.length;
+ const power=b=>sel.reduce((s,i)=>s+Math.log(fps(i,b)),0);
+ const best=l=>l.slice().sort((a,b)=>score(b)-score(a)||power(b)-power(a)||a.price-b.price)[0];
+ const good=all.filter(meets).sort((a,b)=>a.price-b.price),afford=all.filter(b=>b.price<=budget),byPrice=all.slice().sort((a,b)=>a.price-b.price);
+ const min=good[0],cheapest=byPrice[0].price,short=!afford.length;
+ let show,html;
+ if(min&&min.price<=budget){
+  show=best(good.filter(b=>b.price<=budget));
+  v.className='ok';html=`<h2>${t('Oui, c’est possible','Yes, it’s possible','Sí, es posible','Ja, das geht')}</h2><p>${t('Minimum nécessaire pour tes FPS','Minimum needed for your FPS','Mínimo necesario para tus FPS','Mindestens nötig für deine FPS')} : <strong>${eur(min.price)}</strong>. ${t('Voici le PC le plus performant pour ton budget.','Here is the fastest PC for your budget.','Este es el PC más potente para tu presupuesto.','Das ist der schnellste PC für dein Budget.')}</p>`;
+ }else{
+  v.className='ko';html=`<h2>${t('Non, ce n’est pas possible avec','No, it’s not possible with','No, no es posible con','Nein, nicht möglich mit')} ${eur(budget)}</h2>`;
+  html+=min?`<p>${t('Pour tes jeux à ces FPS, il faut au moins','Your games at these FPS need at least','Tus juegos a estos FPS necesitan al menos','Für diese FPS brauchst du mindestens')} <strong>${eur(min.price)}</strong>. ${t('Il te manque','You are short by','Te faltan','Dir fehlen')} <strong>${eur(min.price-budget)}</strong>.</p>`:`<p>${t('Aucun PC du catalogue, même le plus puissant, n’atteint ces FPS. Baisse les FPS, la résolution ou les graphismes.','No PC in the catalogue, even the fastest, reaches these FPS. Lower the FPS, resolution or graphics.','Ningún PC del catálogo alcanza estos FPS. Baja los FPS, la resolución o los gráficos.','Kein PC im Katalog erreicht diese FPS. Senke FPS, Auflösung oder Grafik.')}</p>`;
+  if(short){show=min||best(all);html+=`<p>${t('Un PC gamer neuf complet coûte au moins','A complete new gaming PC costs at least','Un PC gaming nuevo cuesta al menos','Ein neuer Gaming-PC kostet mindestens')} <strong>${eur(cheapest)}</strong>. ${t('En dessous, regarde l’occasion ou le reconditionné, avec garantie.','Below that, look at used or refurbished, with a warranty.','Por debajo, mira segunda mano o reacondicionado, con garantía.','Darunter: gebraucht oder generalüberholt, mit Garantie.')}</p>`}
+  else{show=best(afford);html+=`<p>${t('Voici ce que ton budget permet. Les FPS en rouge sont sous ton objectif.','Here is what your budget can get. FPS in red are below target.','Esto es lo que permite tu presupuesto. En rojo, por debajo del objetivo.','Das erlaubt dein Budget. Rote FPS liegen unter dem Ziel.')}</p>`}
+ }
+ const capped=sel.filter(i=>G[i][3]&&+$('f'+i).value>G[i][3]);
+ if(capped.length)html+=`<p class="m">${capped.map(i=>`${gname(i)} : ${t('limité par le jeu à','capped by the game at','limitado por el juego a','vom Spiel begrenzt auf')} ${G[i][3]} FPS.`).join(' ')}</p>`;
+ v.innerHTML=html;shown=show;lastShow=short?null:show;out.hidden=false;
+ $('hv').textContent=v.className=='ok'?t('Possible','Possible','Posible','Möglich'):t('Impossible','Impossible','Imposible','Unmöglich');$('hp').textContent=eur(show.price);
+ $('pills').innerHTML=short?'':sel.map(i=>`<div class="pill${fps(i,show)>=want(i)?'':' no'}"><b>${fps(i,show)}</b>${gname(i)}<br>FPS<br><span class="alt">1 % : ${low(i,show)}</span></div>`).join('');
+ sel.forEach(i=>{const e=$('e'+i),f=fps(i,show),ok=f>=want(i),vr=show.g[3]<vramNeed(i)?`<span class="alt">⚠ VRAM</span>`:'';
+  e.className=short||!ok?'b':'g';
+  e.innerHTML=short?`✗ ${t('Budget trop bas','Budget too low','Presupuesto bajo','Budget zu niedrig')}<span class="alt">≈ ${f} FPS ${t('avec','with','con','mit')} ${eur(show.price)}</span>`:`${ok?'✓':'✗'} ≈ ${f}${vr}`});
+ const edited=Object.keys(over).length;
+ out.innerHTML=`<h2>${show.price>budget?t('Le PC qu’il te faudrait','The PC you would need','El PC que necesitarías','Der PC, den du bräuchtest'):t('Ta configuration','Your build','Tu configuración','Dein Setup')}</h2><div class="tw"><table><tbody>${show.parts.map((p,k)=>`<tr><th scope="row">${label(p[0])}</th><td>${p[1]}<br><small>${links(p[1])}</small></td><td><input class="pr${p[1] in over?' edited':''}" data-i="${k}" type="number" min="0" inputmode="numeric" value="${Math.round(price(p)*rate())}" aria-label="${label(p[0])} (${sym()})"> ${sym()}</td></tr>`).join('')}<tr><th scope="row">Total</th><td></td><td><strong>${eur(show.price)}</strong></td></tr></tbody></table></div>
+ <p class="m">${t('Tu as trouvé un autre prix ? Modifie-le : le verdict se recalcule.','Found another price? Edit it: the verdict is recalculated.','¿Otro precio? Cámbialo y el veredicto se recalcula.','Anderer Preis gefunden? Ändern, das Ergebnis wird neu berechnet.')}</p>
+ <div class="acts">${edited?`<button type="button" id="reset">${t('Réinitialiser les prix','Reset prices','Restablecer precios','Preise zurücksetzen')} (${edited})</button>`:''}</div>`;
+}
+const summary=()=>shown?shown.parts.map(p=>`${label(p[0])} : ${p[1]} (${eur(price(p))})`).join('\n')+`\nTotal : ${eur(shown.price)}\n`+[...document.querySelectorAll('#games tr:not(.off)')].map(r=>`${r.cells[0].innerText.trim()} : ${r.cells[2].innerText.replace(/\n/g,' ')}`).join('\n'):'';
+document.addEventListener('click',async e=>{
+ if(e.target.id=='reset'){over={};save();update()}
+});
+document.addEventListener('change',e=>{if(!e.target.classList.contains('pr')||!shown)return;const p=shown.parts[e.target.dataset.i],n=e.target.value.trim();
+ if(n===''||!(+n>=0)||+n===Math.round(p[2]*rate()))delete over[p[1]];else over[p[1]]=+n/rate();save();update()});
+document.addEventListener('input',e=>{if(e.target.id=='region')$('budget').value=Math.round(base*rate());
+ if(e.target.id=='budget')base=(+$('budget').value||0)/rate();
+ if(e.target.id!='q'&&e.target.id!='export'&&!e.target.classList.contains('pr'))update()});
+const fields=()=>['lang','budget','res','qual','region','ssd',...G.flatMap((_,i)=>['c'+i,'f'+i])].map($);
+const [nl,nc]=(navigator.language||'').split('-');
+if(['en','es','de','it','pt','nl'].includes(nl))$('lang').value=nl;
+if([...$('region').options].some(o=>o.value==nc?.toLowerCase()))$('region').value=nc.toLowerCase();
+let base=(+$('budget').value||0)/rate();
+function start(d){if(d?.s)fields().forEach(e=>{if(e.id in d.s){if(e.type=='checkbox')e.checked=d.s[e.id];else e.value=d.s[e.id]}});if(d?.o)over=d.o;base=d?.b??(+$('budget').value||0)/rate();update()}
+const h=window.claude?.hot;
+h?.snapshot?.(()=>({s:Object.fromEntries(fields().map(e=>[e.id,e.type=='checkbox'?e.checked:e.value])),o:over,b:base}));
+h?.ready?h.ready(start):start(h?.data);
+</script>
+<script>
+// Assistant intégré : réponses calculées par la page, sans IA ni serveur
+(()=>{
+const ab=$('ab'),chat=$('chat'),log=$('log'),q=$('q');
+const L=['fr','en','es','de','it','pt','nl'];
+const A={
+chips:[['Pourquoi ?','Mes FPS','Économiser','Prix total'],['Why?','My FPS','Save money','Total price'],['¿Por qué?','Mis FPS','Ahorrar','Precio total'],['Warum?','Meine FPS','Sparen','Gesamtpreis'],['Perché?','I miei FPS','Risparmiare','Prezzo totale'],['Porquê?','Os meus FPS','Poupar','Preço total'],['Waarom?','Mijn FPS','Besparen','Totaalprijs']],
+save:['Pour payer moins : baisse les FPS voulus ou les graphismes, reste en 1080p, choisis le SSD de 500 Go, ou regarde l’occasion avec garantie.','To pay less: lower target FPS or graphics, stay at 1080p, pick the 500 GB SSD, or buy used with a warranty.','Para pagar menos: baja los FPS o los gráficos, quédate en 1080p, elige el SSD de 500 GB o compra de segunda mano con garantía.','Günstiger: Ziel-FPS oder Grafik senken, bei 1080p bleiben, 500-GB-SSD wählen oder gebraucht mit Garantie kaufen.','Per spendere meno: abbassa FPS o grafica, resta a 1080p, scegli l’SSD da 500 GB o compra usato con garanzia.','Para pagar menos: baixa os FPS ou os gráficos, fica em 1080p, escolhe o SSD de 500 GB ou compra usado com garantia.','Goedkoper: verlaag FPS of graphics, blijf op 1080p, kies de 500 GB-SSD of koop tweedehands met garantie.'],
+buy:['Sous chaque composant de la configuration, « Comparer » et « Amazon » ouvrent une recherche. Vérifie le modèle exact et le vendeur.','Under each part in the build, “Compare” and “Amazon” open a search. Check the exact model and seller.','Bajo cada componente, «Comparar» y «Amazon» abren una búsqueda. Revisa el modelo y el vendedor.','Unter jedem Bauteil öffnen „Vergleichen“ und „Amazon“ eine Suche. Modell und Händler prüfen.','Sotto ogni componente, «Confronta» e «Amazon» aprono una ricerca. Controlla modello e venditore.','Em cada componente, «Comparar» e «Amazon» abrem uma pesquisa. Verifica o modelo e o vendedor.','Onder elk onderdeel openen “Vergelijken” en “Amazon” een zoekopdracht. Controleer model en verkoper.'],
+gpu:['La carte graphique calcule les images : c’est elle qui compte le plus pour les FPS.','The graphics card draws the images and matters most for FPS.','La gráfica dibuja las imágenes y es lo que más influye en los FPS.','Die Grafikkarte berechnet die Bilder und zählt am meisten für die FPS.','La scheda video disegna le immagini ed è la più importante per gli FPS.','A placa gráfica desenha as imagens e é o que mais pesa nos FPS.','De videokaart maakt de beelden en telt het zwaarst voor FPS.'],
+cpu:['Le processeur pilote le jeu. Il compte surtout pour les hauts FPS en jeu compétitif.','The processor runs the game logic and matters most for high FPS in competitive games.','El procesador dirige el juego; importa sobre todo para muchos FPS en competitivo.','Der Prozessor steuert das Spiel und zählt vor allem für hohe FPS in Kompetitivspielen.','Il processore gestisce il gioco e conta soprattutto per FPS alti nei competitivi.','O processador gere o jogo e conta sobretudo para FPS altos em competitivo.','De processor stuurt het spel en telt vooral voor hoge FPS in competitieve games.'],
+ram:['16 Go suffisent pour la plupart des jeux ; 32 Go aident sur les jeux lourds en réglages élevés.','16 GB is enough for most games; 32 GB helps with heavy games at high settings.','16 GB bastan para casi todo; 32 GB ayudan en juegos pesados.','16 GB reichen meist; 32 GB helfen bei schweren Spielen.','16 GB bastano quasi sempre; 32 GB aiutano nei giochi pesanti.','16 GB chegam para quase tudo; 32 GB ajudam em jogos pesados.','16 GB is meestal genoeg; 32 GB helpt bij zware games.'],
+ssd:['Le SSD stocke Windows et les jeux. 1 To est confortable ; il n’augmente pas les FPS.','The SSD holds Windows and games. 1 TB is comfortable; it does not raise FPS.','El SSD guarda Windows y los juegos. 1 TB va bien; no sube los FPS.','Die SSD speichert Windows und Spiele. 1 TB ist bequem, bringt aber keine FPS.','L’SSD contiene Windows e giochi. 1 TB è comodo; non aumenta gli FPS.','O SSD guarda o Windows e os jogos. 1 TB é confortável; não aumenta os FPS.','Op de SSD staan Windows en games. 1 TB is ruim; het geeft geen extra FPS.'],
+psu:['L’alimentation est choisie d’après la consommation estimée, avec une marge. Prends une marque fiable.','The power supply is sized from estimated draw, with headroom. Pick a reliable brand.','La fuente se elige según el consumo estimado, con margen. Elige una marca fiable.','Das Netzteil ist nach geschätztem Verbrauch mit Reserve gewählt. Nimm eine gute Marke.','L’alimentatore è scelto sul consumo stimato, con margine. Scegli una marca affidabile.','A fonte é escolhida pelo consumo estimado, com margem. Escolhe uma marca fiável.','De voeding is gekozen op geschat verbruik, met marge. Neem een betrouwbaar merk.'],
+other:['Je peux répondre sur : le verdict, les FPS d’un jeu, le prix, comment économiser, les composants et les liens.','I can answer about: the verdict, FPS in a game, price, saving money, parts and links.','Puedo responder sobre: el veredicto, los FPS, el precio, cómo ahorrar, los componentes y los enlaces.','Ich beantworte Fragen zu Ergebnis, FPS, Preis, Sparen, Bauteilen und Links.','Posso rispondere su: verdetto, FPS, prezzo, risparmio, componenti e link.','Posso responder sobre: veredicto, FPS, preço, poupar, componentes e links.','Ik kan antwoorden over: uitslag, FPS, prijs, besparen, onderdelen en links.']};
+const a=k=>A[k][L.indexOf(lang())];
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const ALIAS={2:['cs2','cs 2','counter strike','csgo'],3:['lol','league'],5:['minecraft'],7:['gta'],8:['fifa','ea fc','fc 2'],9:['overwatch'],10:['r6','rainbow'],11:['apex'],12:['warzone','cod','call of duty'],13:['rivals'],14:['battlefield','bf6'],15:['elden'],16:['cyberpunk'],17:['hogwarts'],18:['monster hunter','wilds'],19:['creatif','creative','creativo','kreativ','criativo','creatief']};
+const has=(m,w)=>new RegExp('(^| )('+w+')').test(m);
+function answer(text){
+ const m=norm(text),games=G.map((_,i)=>i).filter(i=>[norm(G[i][0]),...(ALIAS[i]||[])].some(n=>(' '+m+' ').includes(' '+n+' ')));
+ const none=$('v').innerText.trim();
+ if(!shown)return none;
+ const avec=` (${t('avec','with','con','mit')} ${eur(shown.price)})`;
+ const line=i=>`${gname(i)} : ≈ ${fps(i,shown)} FPS${$('c'+i).checked?` / ${$('f'+i).value}`:''}`;
+ if(games.length||has(m,'fps|images par'))return (games.length?games:G.map((_,i)=>i).filter(i=>$('c'+i).checked)).map(line).join('\n')+'\n'+avec.trim();
+ if(has(m,'econom|moins cher|reduire|save|cheap|ahorr|barato|spar|gunstig|billig|risparm|poupar|bespar|goedkop'))return a('save');
+ if(has(m,'pourquoi|why|por ?que|warum|perche|waarom|possible|possibile|posible|moglich|mogelijk|verdict|manque'))return none;
+ if(has(m,'prix|total|combien|price|cost|precio|preco|preis|prezzo|prijs|budget'))return `Total : ${eur(shown.price)}. ${t('Ton budget','Your budget','Tu presupuesto','Dein Budget')} : ${$('budget').value} ${sym()}.`;
+ if(has(m,'lien|achet|buy|link|compra|kauf|koop|amazon'))return a('buy');
+ for(const [k,w] of [['gpu','carte graph|gpu|graphics|grafic|grafik|videokaart|placa grafica|scheda video'],['cpu','process|cpu|procesador|prozessor'],['ram','ram|memoire|memory|memoria|speicher|geheugen'],['ssd','ssd|stockage|storage|disque'],['psu','alim|psu|power|fuente|netzteil|voeding|fonte']])
+  if(has(m,w)){const p=shown.parts.find(p=>p[0]==k);return `${p[1]} (${eur(price(p))})\n${a(k)}`}
+ return a('other');
+}
+const add=(x,u)=>{const d=document.createElement('div');d.textContent=x;if(u)d.className='u';log.append(d);log.scrollTop=log.scrollHeight};
+const ask=x=>{add(x,true);add(answer(x))};
+const chips=()=>{$('chips').replaceChildren(...a('chips').map((x,i)=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>{add(x,true);add(answer(['pourquoi','fps','economiser','prix'][i]))};return b}))};
+ab.hidden=false;chips();$('lang').addEventListener('input',chips);
+const toggle=o=>{chat.hidden=!o;ab.setAttribute('aria-expanded',o);translate();chips();o?q.focus():ab.focus()};
+ab.onclick=()=>toggle(chat.hidden);
+chat.onkeydown=e=>{if(e.key=='Escape')toggle(false)};
+$('af').onsubmit=e=>{e.preventDefault();const x=q.value.trim();if(!x)return;q.value='';ask(x)};
+q.onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();$('af').requestSubmit()}};
+})();
+</script>
+</body>
+</html>
